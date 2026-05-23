@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>作文批改结果可视化系统</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <!-- 头部 -->
+        <header class="header">
+            <h1>📝 作文批改结果可视化系统</h1>
+            <div class="status-bar">
+                <span id="statusText">就绪</span>
+                <div class="progress" id="progressBar" style="display: none;"></div>
+            </div>
+        </header>
+
+        <!-- 导航标签 -->
+        <nav class="tabs">
+            <button class="tab-btn active" onclick="switchTab('query')">🔍 实时查询</button>
+            <button class="tab-btn" onclick="switchTab('history')">📋 批改结果-历史记录</button>
+        </nav>
+
+        <!-- 实时查询标签页 -->
+        <div id="queryTab" class="tab-content active">
+            <!-- API配置区 -->
+            <div class="card">
+                <h3>⚙️ API配置</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Card ID:</label>
+                        <input type="text" id="cardId" value="{{ config.card_id }}">
+                    </div>
+                    <div class="form-group">
+                        <label>School ID:</label>
+                        <input type="text" id="schoolId" value="{{ config.school_id }}">
+                    </div>
+                    <div class="form-group">
+                        <label>Subject ID:</label>
+                        <input type="text" id="subjectId" value="{{ config.subject_id }}">
+                    </div>
+                </div>
+                {% if config.show_credentials %}
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>User ID:</label>
+                        <input type="text" id="userId" value="{{ config.user_id }}">
+                    </div>
+                    <div class="form-group">
+                        <label>Token:</label>
+                        <input type="password" id="token" value="{{ config.token }}">
+                    </div>
+                </div>
+                {% endif %}
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="queryData()">🔍 查询数据</button>
+                    <button class="btn btn-secondary" onclick="saveConfig()">💾 保存配置</button>
+                    <button class="btn btn-secondary" onclick="loadConfig()">📂 加载配置</button>
+                </div>
+                
+                <div class="form-row" style="margin-top: 15px;">
+                    <div class="form-group">
+                        <label>测试名称:</label>
+                        <input type="text" id="testName" placeholder="输入测试名称">
+                    </div>
+                    <div class="form-group" style="max-width: 150px;">
+                        <label>版本号:</label>
+                        <input type="text" id="versionLabel" placeholder="如: 1.0" value="1.0">
+                    </div>
+                    <button class="btn btn-success" id="saveDbBtn" onclick="saveToDatabase()" disabled>
+                        💾 保存到数据库
+                    </button>
+                </div>
+            </div>
+
+            <!-- 试卷信息 -->
+            <div class="card" id="paperInfoCard" style="display: none;">
+                <h3>📄 试卷信息</h3>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="info-label">题卡 ID:</span>
+                        <span class="info-value" id="infoCardId"></span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">题卡名称:</span>
+                        <span class="info-value" id="infoTitle"></span>
+                    </div>
+                    <div class="info-item" style="display: none;">
+                        <span class="info-label">学校 ID:</span>
+                        <span class="info-value" id="infoSchoolId"></span>
+                    </div>
+                    <div class="info-item" style="display: none;">
+                        <span class="info-label">学科 ID:</span>
+                        <span class="info-value" id="infoSubjectId"></span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">问题 ID:</span>
+                        <span class="info-value" id="infoQuestionId"></span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">扫描任务数:</span>
+                        <span class="info-value" id="infoScanTasks"></span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">实际学生数:</span>
+                        <span class="info-value" id="infoStudents"></span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Scan Task ID:</span>
+                        <span class="info-value" id="infoScanTaskId"></span>
+                    </div>
+                </div>
+                <div class="info-detail-section" id="infoQuestionDetail" style="display: none;">
+                    <div class="detail-divider">题目详情</div>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <span class="info-label">题型:</span>
+                            <span class="info-value" id="infoQType"></span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">题类:</span>
+                            <span class="info-value" id="infoQCategory"></span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">年级:</span>
+                            <span class="info-value" id="infoQGrade"></span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">满分:</span>
+                            <span class="info-value" id="infoQScore"></span>
+                        </div>
+                    </div>
+                    <div class="info-content-box" id="infoQContent" style="display: none;">
+                        <div class="content-label">📄 题目要求:</div>
+                        <div class="content-text" id="infoQContentText"></div>
+                    </div>
+                    <div class="info-content-box" id="infoQIdea" style="display: none;">
+                        <div class="content-label">💡 评分标准/思路分析:</div>
+                        <div class="content-text" id="infoQIdeaText"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- scan_task_id 信息 -->
+            <div class="card" id="scanTaskCard" style="display: none;">
+                <h3>🔖 批改任务信息</h3>
+                <div id="scanTaskInfo" class="info-text"></div>
+            </div>
+
+            <!-- 学生列表和图片查看器 -->
+            <div class="split-view">
+                <!-- 左侧：学生列表 -->
+                <div class="card">
+                    <h3>👥 学生列表</h3>
+                    <div class="table-container">
+                        <table id="studentTable">
+                            <thead>
+                                <tr>
+                                    <th onclick="sortTable(0)">姓名</th>
+                                    <th onclick="sortTable(1)">班级</th>
+                                    <th onclick="sortTable(2)">得分</th>
+                                    <th onclick="sortTable(3)">满分</th>
+                                    <th onclick="sortTable(4)">得分率</th>
+                                </tr>
+                            </thead>
+                            <tbody id="studentTableBody">
+                                <tr><td colspan="5" class="empty">暂无数据</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 右侧：图片查看器 -->
+                <div class="card">
+                    <h3>🖼️ 学生试卷</h3>
+                    <div class="image-nav">
+                        <button class="btn btn-small" onclick="prevPage()" id="prevBtn" disabled>◀ 上一页</button>
+                        <span id="pageLabel">第 0/0 页</span>
+                        <button class="btn btn-small" onclick="nextPage()" id="nextBtn" disabled>下一页 ▶</button>
+                    </div>
+                    <div class="image-viewer">
+                        <div class="image-panel">
+                            <div class="image-label">作答图1</div>
+                            <div class="canvas-container">
+                                <canvas id="canvas1"></canvas>
+                            </div>
+                        </div>
+                        <div class="image-panel">
+                            <div class="image-label">作答图2</div>
+                            <div class="canvas-container">
+                                <canvas id="canvas2"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 历史记录标签页 -->
+        <div id="historyTab" class="tab-content">
+            <div class="split-view">
+                <!-- 左侧：历史记录列表 -->
+                <div class="card history-card">
+                    <div class="card-header-with-action">
+                        <h3>📚 测试记录列表</h3>
+                        <span class="record-count" id="recordCount">0 条记录</span>
+                    </div>
+                    <div class="table-container history-table-container">
+                        <table class="styled-table" id="historyTable">
+                            <thead>
+                                <tr>
+                                    <th class="col-checkbox"><input type="checkbox" id="selectAllHistory" onclick="toggleSelectAll(this)"></th>
+                                    <th class="col-version">版本</th>
+                                    <th class="col-test-name">测试名称</th>
+                                    <th class="col-paper-name">试卷名称</th>
+                                    <th class="col-count">人数</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyTableBody">
+                                <tr><td colspan="5" class="empty">暂无记录</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="history-actions">
+                        <button class="btn btn-compare" onclick="compareSelected()">🔍 对比选中记录</button>
+                        <span class="compare-hint">请勾选两条记录进行对比</span>
+                    </div>
+                </div>
+
+                <!-- 右侧：学生成绩详情 -->
+                <div class="card detail-card">
+                    <h3>📊 学生成绩详情</h3>
+                    <div class="table-container detail-table-container">
+                        <table id="detailTable">
+                            <thead>
+                                <tr>
+                                    <th>姓名</th>
+                                    <th>班级</th>
+                                    <th>得分</th>
+                                    <th>满分</th>
+                                    <th>得分率</th>
+                                    <th>作答图</th>
+                                </tr>
+                            </thead>
+                            <tbody id="detailTableBody">
+                                <tr><td colspan="6" class="empty">请选择测试记录</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="btn-group" style="margin-top: 15px;">
+                        <button class="btn btn-primary" onclick="exportHistory()">📥 导出 CSV</button>
+                        <button class="btn btn-danger" onclick="deleteHistory()">🗑️ 删除记录</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 对比结果模态框 -->
+        <div id="compareModal" class="modal" style="display: none;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>📊 作文专项批改版本对比结果</h3>
+                    <button class="close-btn" onclick="closeCompareModal()">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="compare-info" id="compareInfo"></div>
+                    <div class="table-container compare-table-container">
+                        <table id="compareTable">
+                            <thead>
+                                <tr>
+                                    <th>姓名</th>
+                                    <th>班级</th>
+                                    <th id="colVersion1">版本 1 得分</th>
+                                    <th id="colVersion2">版本 2 得分</th>
+                                    <th>差值</th>
+                                    <th>满分</th>
+                                </tr>
+                            </thead>
+                            <tbody id="compareTableBody">
+                                <tr><td colspan="6" class="empty">加载中...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="compare-actions">
+                        <button class="btn btn-export-compare" onclick="exportCompareResult()">📥 导出对比结果</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

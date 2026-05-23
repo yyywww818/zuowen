@@ -1,0 +1,1085 @@
+# 获取先批后扫包含作文的试卷信息
+
+## OpenAPI Specification
+
+```yaml
+openapi: 3.0.1
+info:
+  title: ''
+  description: ''
+  version: 1.0.0
+paths:
+  /v1/service/paper/essay:
+    get:
+      summary: 获取先批后扫包含作文的试卷信息
+      deprecated: false
+      description: ''
+      operationId: serviceGetPaperWithEssay
+      tags:
+        - service
+        - service
+      parameters:
+        - name: card_id
+          in: query
+          description: ' 题卡ID'
+          required: false
+          schema:
+            type: integer
+            format: int64
+        - name: school_id
+          in: query
+          description: ' 学校ID'
+          required: false
+          schema:
+            type: string
+        - name: subject_id
+          in: query
+          description: ' 学科ID'
+          required: false
+          schema:
+            type: integer
+            format: int64
+        - name: page
+          in: query
+          description: ' 第几页（默认为1）'
+          required: false
+          schema:
+            type: integer
+            format: int64
+        - name: page_size
+          in: query
+          description: ' 每页数量'
+          required: false
+          schema:
+            type: integer
+            format: int64
+        - name: user_id
+          in: header
+          description: ''
+          example: '{{user_id}}'
+          schema:
+            type: string
+            default: '{{user_id}}'
+        - name: user_type
+          in: header
+          description: ''
+          example: '{{user_type}}'
+          schema:
+            type: string
+        - name: token
+          in: header
+          description: ''
+          example: '{{token}}'
+          schema:
+            type: string
+        - name: platform
+          in: header
+          description: ''
+          example: '{{platform}}'
+          schema:
+            type: string
+      responses:
+        '200':
+          description: A successful response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceGetPaperWithEssayResp'
+          headers: {}
+          x-apifox-name: ''
+      security: []
+      x-apifox-folder: service
+      x-apifox-status: released
+      x-run-in-apifox: https://app.apifox.com/web/project/2791719/apis/api-441231299-run
+components:
+  schemas:
+    ServiceGetPaperWithEssayResp:
+      type: object
+      properties:
+        list:
+          type: array
+          items:
+            $ref: '#/components/schemas/ServiceGetPaperWithEssayData'
+          description: ' 详情列表'
+        count:
+          type: integer
+          format: int64
+          description: ' 数据总数'
+      title: ServiceGetPaperWithEssayResp
+      required:
+        - list
+        - count
+      x-apifox-orders:
+        - list
+        - count
+      x-apifox-ignore-properties: []
+      x-apifox-folder: ''
+    ServiceGetPaperWithEssayData:
+      type: object
+      properties:
+        card_id:
+          type: integer
+          format: int64
+          description: ' 题卡ID'
+        school_id:
+          type: integer
+          format: int64
+          description: ' 学校ID'
+        subject_id:
+          type: integer
+          format: int64
+          description: ' 学科ID'
+        question_id:
+          type: integer
+          format: int64
+          description: ' 问题ID'
+        question_detail:
+          $ref: '#/components/schemas/QuestionV2'
+        title:
+          type: string
+          description: ' 题卡名'
+        scan_task_list:
+          type: array
+          items:
+            $ref: '#/components/schemas/ScanTaskDetail'
+          description: ' 扫描任务列表'
+      title: ServiceGetPaperWithEssayData
+      required:
+        - card_id
+        - school_id
+        - subject_id
+        - question_id
+        - question_detail
+        - title
+        - scan_task_list
+      x-apifox-orders:
+        - card_id
+        - school_id
+        - subject_id
+        - question_id
+        - question_detail
+        - title
+        - scan_task_list
+      x-apifox-ignore-properties: []
+      x-apifox-folder: ''
+    ScanTaskDetail:
+      type: object
+      properties:
+        scan_task_id:
+          type: string
+          description: ' 扫描批次ID'
+        student_detail_list:
+          type: array
+          items:
+            $ref: '#/components/schemas/ScanStudentDetail'
+          description: ' 学生详情列表'
+      title: ScanTaskDetail
+      required:
+        - scan_task_id
+        - student_detail_list
+      x-apifox-orders:
+        - scan_task_id
+        - student_detail_list
+      x-apifox-ignore-properties: []
+      x-apifox-folder: ''
+    ScanStudentDetail:
+      type: object
+      properties:
+        scan_req_id:
+          type: string
+          description: ' 扫描请求ID'
+        student_id:
+          type: string
+          description: ' 学生ID'
+        student_name:
+          type: string
+          description: ' 学生姓名'
+        grade_id:
+          type: integer
+          format: int64
+          description: ' 年级ID'
+        class_id:
+          type: string
+          description: ' 班级ID'
+        class_name:
+          type: string
+          description: ' 班级名'
+        answer_url:
+          type: array
+          items:
+            $ref: '#/components/schemas/StudentAnswerUrl'
+          description: ' 答案的url'
+        score:
+          type: number
+          format: double
+          description: ' 得分'
+        src_score:
+          type: number
+          format: double
+          description: ' 总分'
+      title: ScanStudentDetail
+      required:
+        - scan_req_id
+        - student_id
+        - student_name
+        - grade_id
+        - class_id
+        - class_name
+        - answer_url
+        - score
+        - src_score
+      x-apifox-orders:
+        - scan_req_id
+        - student_id
+        - student_name
+        - grade_id
+        - class_id
+        - class_name
+        - answer_url
+        - score
+        - src_score
+      x-apifox-ignore-properties: []
+      x-apifox-folder: ''
+    StudentAnswerUrl:
+      type: object
+      properties:
+        index:
+          type: integer
+          format: int64
+        urls:
+          type: array
+          items:
+            type: string
+        mark_urls:
+          type: array
+          items:
+            type: string
+      title: StudentAnswerUrl
+      required:
+        - index
+        - urls
+        - mark_urls
+      x-apifox-orders:
+        - index
+        - urls
+        - mark_urls
+      x-apifox-ignore-properties: []
+      x-apifox-folder: ''
+    QuestionV2:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: 题目ID
+        content:
+          type: string
+          description: 题干
+        category_name:
+          type: string
+          description: 题类名称
+        category:
+          type: integer
+          format: int64
+          description: 题类ID
+        detail_type:
+          type: integer
+          format: int64
+          description: 细分题类ID
+        detail_type_name:
+          type: string
+          description: 细分题类名称
+        question_type:
+          type: string
+          description: 题型名称
+        type:
+          type: integer
+          format: int64
+          description: 题型ID
+        grade:
+          type: integer
+          format: int64
+          description: 年级
+        idea:
+          type: string
+          description: 思路分析
+        step:
+          type: string
+          description: 解题步骤
+        stage:
+          type: integer
+          format: int64
+          description: 学段
+        year:
+          type: string
+          description: 年份
+        subject:
+          type: integer
+          format: int64
+          description: 科目
+        course_id:
+          type: integer
+          format: int64
+          description: 等于学段加科目
+        difficulty:
+          type: integer
+          format: int64
+          description: 问题难度
+        difficulty_ratio:
+          type: number
+          format: double
+          description: 问题难度系数
+        region:
+          $ref: '#/components/schemas/QstRegion'
+        exam_type:
+          type: array
+          items:
+            type: integer
+            format: int64
+          description: 考试类型
+        analysis:
+          type: string
+          description: 解析
+        keypoint:
+          type: array
+          items: &ref_0
+            $ref: '#/components/schemas/Property'
+          description: 知识点
+        section:
+          type: array
+          items:
+            $ref: '#/components/schemas/SourceSection'
+          description: 章节
+        testpoint:
+          type: array
+          items: *ref_0
+          description: 考点
+        ability:
+          type: array
+          items: *ref_0
+          description: 能力
+        core_competencies:
+          type: array
+          items: *ref_0
+          description: 核心素养
+        mentality:
+          type: array
+          items: *ref_0
+          description: 思想方法
+        solution_methods:
+          type: array
+          items: *ref_0
+          description: 解题方法
+        quality_analysis:
+          type: array
+          items: *ref_0
+          description: 命题质量分析
+        scene:
+          type: array
+          items: *ref_0
+          description: 情境
+        course_objective_system:
+          type: array
+          items: *ref_0
+          description: 课程目标体系
+        subproblem:
+          type: array
+          items: &ref_2
+            $ref: '#/components/schemas/SubProblem'
+          description: 子问题
+        correct_answer:
+          type: array
+          items:
+            type: string
+          description: 正确答案
+        answer_order:
+          type: integer
+          format: int64
+          description: 0按数组顺序，1不按顺序
+        question_append_info:
+          type: string
+          description: question_category.go具体题型附加信息的json
+        digital_attribute:
+          $ref: '#/components/schemas/DigitalAttribute'
+        accessory:
+          type: array
+          items: &ref_1
+            $ref: '#/components/schemas/AccessoryV2'
+          description: 选项
+        created_at:
+          type: integer
+          format: int64
+          description: 创建时间
+        updated_at:
+          type: integer
+          format: int64
+          description: 更新时间
+        score:
+          type: number
+          format: double
+          description: 题目原始分数
+        source:
+          type: integer
+          format: int32
+          description: 来源 0高质量录入 1校本 2区本 20菁优网 13：thirdApi + knowledge map学科网题目
+        score_rate:
+          type: number
+          format: double
+          description: 得分率
+        question_structure:
+          type: integer
+          format: int64
+          description: 题型结构
+        question_index:
+          type: number
+          format: double
+          description: ' 题目序号 业务使用'
+        answer_status:
+          type: integer
+          format: int64
+          description: '   -1：不确定 1：正确 2：错误 3：半对'
+        question_sign:
+          type: integer
+          format: int32
+          description: ' 1：优秀作答 2：典型错误作答'
+        is_collected:
+          type: integer
+          format: int64
+          description: ' 0未收藏 1 已收藏'
+        members:
+          type: integer
+          format: int64
+          description: 使用次数
+        revised_answer:
+          type: array
+          items:
+            type: string
+          description: ' 老师修改后的答案 ，没有修改则不返回这个字段'
+        from:
+          type: integer
+          format: int64
+          description: ' 来源 1:同步资源,2:校本教辅 3：校本卷库 4：校本题库 5：区本教辅 6：区本卷库 7：区本题库 8：精品卷库 9:错题 10相似题'
+        area_id:
+          type: string
+          description: ' 题目来源'
+        question_website:
+          type: integer
+          format: int64
+        student_update_time:
+          type: string
+        jingyou_category:
+          type: integer
+          format: int64
+          description: ' 菁优网的category'
+        question_group_type:
+          type: integer
+          format: int64
+          description: ' 1:选择题组 2：填空题组 3：综合题组'
+        origin_category:
+          type: integer
+          format: int64
+          description: 题库实际的category 表示易错题/典型题的字段
+        pg_answer: &ref_3
+          $ref: '#/components/schemas/PgAnswer'
+        answer_method:
+          type: integer
+          format: int64
+          description: >-
+            作答方式(在题库选题阶段不返回)  1客观填空   2主观填空  3问答  4对错 5TF 6连线 7排序  8单选  9双选 
+            10多选 11选词填空
+        doubao_label: &ref_4
+          $ref: '#/components/schemas/DoubaoLabelStr'
+        is_objective:
+          type: boolean
+          format: boolean
+          description: 是否主客观
+        collection_source:
+          type: integer
+          format: int64
+          description: 题库来源定义
+        paper_name:
+          type: string
+        paper_type:
+          type: integer
+          format: int64
+        can_score:
+          type: boolean
+          format: boolean
+          description: ' 是否可以打分'
+        xkw_exam_type_name:
+          type: array
+          items:
+            $ref: '#/components/schemas/XkwExamInfo'
+          description: ' 学科网相关信息'
+      title: QuestionV2
+      required:
+        - id
+        - content
+        - category_name
+        - category
+        - detail_type
+        - detail_type_name
+        - question_type
+        - type
+        - grade
+        - idea
+        - step
+        - stage
+        - year
+        - subject
+        - course_id
+        - difficulty
+        - difficulty_ratio
+        - region
+        - exam_type
+        - analysis
+        - keypoint
+        - section
+        - testpoint
+        - ability
+        - core_competencies
+        - mentality
+        - solution_methods
+        - quality_analysis
+        - scene
+        - course_objective_system
+        - subproblem
+        - correct_answer
+        - answer_order
+        - question_append_info
+        - digital_attribute
+        - created_at
+        - updated_at
+        - score
+        - source
+        - score_rate
+        - question_structure
+        - is_collected
+        - members
+        - revised_answer
+        - from
+        - area_id
+        - question_website
+        - jingyou_category
+        - question_group_type
+        - origin_category
+        - pg_answer
+        - answer_method
+        - doubao_label
+        - is_objective
+        - collection_source
+        - paper_name
+        - paper_type
+        - can_score
+        - xkw_exam_type_name
+      x-apifox-orders:
+        - id
+        - content
+        - category_name
+        - category
+        - detail_type
+        - detail_type_name
+        - question_type
+        - type
+        - grade
+        - idea
+        - step
+        - stage
+        - year
+        - subject
+        - course_id
+        - difficulty
+        - difficulty_ratio
+        - region
+        - exam_type
+        - analysis
+        - keypoint
+        - section
+        - testpoint
+        - ability
+        - core_competencies
+        - mentality
+        - solution_methods
+        - quality_analysis
+        - scene
+        - course_objective_system
+        - subproblem
+        - correct_answer
+        - answer_order
+        - question_append_info
+        - digital_attribute
+        - accessory
+        - created_at
+        - updated_at
+        - score
+        - source
+        - score_rate
+        - question_structure
+        - question_index
+        - answer_status
+        - question_sign
+        - is_collected
+        - members
+        - revised_answer
+        - from
+        - area_id
+        - question_website
+        - student_update_time
+        - jingyou_category
+        - question_group_type
+        - origin_category
+        - pg_answer
+        - answer_method
+        - doubao_label
+        - is_objective
+        - collection_source
+        - paper_name
+        - paper_type
+        - can_score
+        - xkw_exam_type_name
+      x-apifox-ignore-properties: []
+      x-apifox-folder: ''
+    XkwExamInfo:
+      type: object
+      properties:
+        name:
+          type: string
+        id:
+          type: integer
+          format: int64
+        source:
+          type: integer
+          format: int64
+      title: XkwExamInfo
+      required:
+        - name
+        - id
+        - source
+      x-apifox-orders:
+        - name
+        - id
+        - source
+      x-apifox-ignore-properties: []
+      x-apifox-folder: ''
+    DoubaoLabelStr:
+      type: object
+      properties:
+        isObjective:
+          type: boolean
+          format: boolean
+        isAnswerUnique:
+          type: boolean
+          format: boolean
+        keyValue:
+          type: array
+          items:
+            type: string
+        answer:
+          type: array
+          items:
+            type: string
+        category:
+          type: array
+          items:
+            type: integer
+            format: int32
+        updateTime:
+          type: integer
+          format: int64
+        recommendTime:
+          type: integer
+          format: int64
+        keyIdea:
+          type: string
+        review:
+          type: string
+      title: DoubaoLabelStr
+      required:
+        - isObjective
+        - isAnswerUnique
+        - keyValue
+        - answer
+        - category
+        - updateTime
+        - recommendTime
+        - keyIdea
+        - review
+      x-apifox-orders:
+        - isObjective
+        - isAnswerUnique
+        - keyValue
+        - answer
+        - category
+        - updateTime
+        - recommendTime
+        - keyIdea
+        - review
+      x-apifox-ignore-properties: []
+      x-apifox-folder: ''
+    PgAnswer:
+      type: object
+      properties:
+        type:
+          type: integer
+          format: int64
+        keywords:
+          type: array
+          items:
+            type: string
+        blanks:
+          type: array
+          items:
+            $ref: '#/components/schemas/Blank'
+        candidateAnswers:
+          type: array
+          items:
+            type: array
+            items:
+              type: string
+        unorderGroups:
+          type: array
+          items:
+            type: array
+            items:
+              type: integer
+              format: int64
+      title: PgAnswer
+      required:
+        - type
+      x-apifox-orders:
+        - type
+        - keywords
+        - blanks
+        - candidateAnswers
+        - unorderGroups
+      x-apifox-ignore-properties: []
+      x-apifox-folder: ''
+    Blank:
+      type: object
+      properties:
+        areas:
+          type: array
+          items:
+            $ref: '#/components/schemas/Area'
+        correctAnswer:
+          type: array
+          items:
+            type: string
+        keywords:
+          type: array
+          items:
+            type: string
+        number:
+          type: integer
+          format: int64
+        type:
+          type: integer
+          format: int64
+        value:
+          type: string
+      title: Blank
+      x-apifox-orders:
+        - areas
+        - correctAnswer
+        - keywords
+        - number
+        - type
+        - value
+      x-apifox-ignore-properties: []
+      x-apifox-folder: ''
+    Area:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        pagenum:
+          type: string
+        pid:
+          type: string
+        point:
+          type: array
+          items:
+            type: integer
+            format: int64
+        sid:
+          type: integer
+          format: int64
+        type:
+          type: integer
+          format: int64
+      title: Area
+      required:
+        - id
+      x-apifox-orders:
+        - id
+        - pagenum
+        - pid
+        - point
+        - sid
+        - type
+      x-apifox-ignore-properties: []
+      x-apifox-folder: ''
+    AccessoryV2:
+      type: object
+      properties:
+        type:
+          type: integer
+          format: int32
+          description: 101纯文本 102复合文本
+        options:
+          type: array
+          items:
+            type: string
+      title: AccessoryV2
+      required:
+        - type
+        - options
+      x-apifox-orders:
+        - type
+        - options
+      x-apifox-ignore-properties: []
+      x-apifox-folder: ''
+    DigitalAttribute:
+      type: object
+      properties:
+        use_count:
+          type: integer
+          format: int64
+          description: 使用次数
+      title: DigitalAttribute
+      required:
+        - use_count
+      x-apifox-orders:
+        - use_count
+      x-apifox-ignore-properties: []
+      x-apifox-folder: ''
+    SubProblem:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        correct_answer:
+          type: array
+          items:
+            type: string
+          description: ' 正确答案'
+        content:
+          type: string
+          description: ' 题干'
+        question_type:
+          type: string
+          description: ' 题型名称'
+        type:
+          type: integer
+          format: int64
+          description: ' 题型ID'
+        analysis:
+          type: string
+          description: ' 解析'
+        question_append_info:
+          type: string
+          description: ' question_category.go具体题型附加信息的json'
+        accessory:
+          type: array
+          items: *ref_1
+          description: ' 选项'
+        subproblem:
+          type: array
+          items: *ref_2
+          description: ' 子问题'
+        idea:
+          type: string
+          description: 思路分析
+        step:
+          type: string
+          description: 解题步骤
+        answer_order:
+          type: integer
+          format: int64
+          description: ' 0按数组顺序，1不按顺序'
+        question_structure:
+          type: integer
+          format: int64
+          description: 题型结构
+        score:
+          type: number
+          format: double
+        category:
+          type: integer
+          format: int64
+          description: 在作业系统中认为category跟type相等均只表示题型 题库新定义的易错题/典型题字段是 origin_category
+        category_name:
+          type: string
+        pg_answer: *ref_3
+        detail_type:
+          type: integer
+          format: int64
+          description: 细分题类ID
+        detail_type_name:
+          type: string
+          description: 细分题类名称
+        answer_method:
+          type: integer
+          format: int64
+          description: >-
+            作答方式(在题库选题阶段不返回)  1客观填空   2主观填空  3问答  4对错 5TF 6连线 7排序  8单选  9双选 
+            10多选 11选词填空
+        doubaoLabel: *ref_4
+        sub_question_index:
+          type: number
+          format: double
+          description: ' 题目序号 业务使用'
+        answer_status:
+          type: integer
+          format: int64
+          description: '   -1：不确定 1：正确 2：错误 3：半对'
+        is_objective:
+          type: boolean
+          format: boolean
+          description: 是否主客观
+        can_score:
+          type: boolean
+          format: boolean
+          description: ' 是否可以打分'
+      title: SubProblem
+      required:
+        - id
+        - content
+        - question_type
+        - type
+        - question_append_info
+        - subproblem
+        - idea
+        - step
+        - answer_order
+        - question_structure
+        - score
+        - category
+        - category_name
+        - pg_answer
+        - detail_type
+        - detail_type_name
+        - answer_method
+        - doubaoLabel
+        - is_objective
+        - can_score
+      x-apifox-orders:
+        - id
+        - correct_answer
+        - content
+        - question_type
+        - type
+        - analysis
+        - question_append_info
+        - accessory
+        - subproblem
+        - idea
+        - step
+        - answer_order
+        - question_structure
+        - score
+        - category
+        - category_name
+        - pg_answer
+        - detail_type
+        - detail_type_name
+        - answer_method
+        - doubaoLabel
+        - sub_question_index
+        - answer_status
+        - is_objective
+        - can_score
+      x-apifox-ignore-properties: []
+      x-apifox-folder: ''
+    SourceSection:
+      type: object
+      properties:
+        name:
+          type: string
+        id:
+          type: integer
+          format: int64
+        source:
+          type: integer
+          format: int64
+        status:
+          type: integer
+          format: int64
+      title: SourceSection
+      required:
+        - name
+        - id
+        - source
+        - status
+      x-apifox-orders:
+        - name
+        - id
+        - source
+        - status
+      x-apifox-ignore-properties: []
+      x-apifox-folder: ''
+    Property:
+      type: object
+      properties:
+        name:
+          type: string
+        id:
+          type: integer
+          format: int64
+        status:
+          type: integer
+          format: int64
+      title: Property
+      required:
+        - name
+        - id
+        - status
+      x-apifox-orders:
+        - name
+        - id
+        - status
+      x-apifox-ignore-properties: []
+      x-apifox-folder: ''
+    QstRegion:
+      type: object
+      properties:
+        province:
+          type: integer
+          format: int64
+        city:
+          type: integer
+          format: int64
+        province_name:
+          type: string
+        city_name:
+          type: string
+        district:
+          type: integer
+          format: int64
+        school:
+          type: integer
+          format: int64
+      title: QstRegion
+      x-apifox-orders:
+        - province
+        - city
+        - province_name
+        - city_name
+        - district
+        - school
+      x-apifox-ignore-properties: []
+      x-apifox-folder: ''
+  securitySchemes:
+    apiKey:
+      type: apikey
+      description: Enter JWT Bearer token **_only_**
+      name: Authorization
+      in: header
+servers:
+  - url: https://api.ebag-test.readboy.com/homework-refactor
+    description: 作业机测试
+security: []
+
+```

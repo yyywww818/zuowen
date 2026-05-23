@@ -1,0 +1,29 @@
+# 编辑器配置（PyCharm/IDEA）
+.idea/
+
+# Python 虚拟环境
+.venv/
+venv/
+env/
+ENV/
+
+# 数据库文件
+*.db
+*.sqlite
+*.sqlite3
+
+# Python 缓存文件
+__pycache__/
+*.py[cod]
+*$py.class
+
+# 日志文件
+*.log
+
+# 临时文件
+*.tmp
+*.temp
+
+# Windows 系统文件
+Thumbs.db
+.DS_Store

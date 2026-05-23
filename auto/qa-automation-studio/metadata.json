@@ -1,0 +1,5 @@
+{
+  "name": "QA Automation Studio",
+  "description": "An interactive environment for designing and running automated tests for educational platforms, featuring AI-powered script generation and UI inspection.",
+  "requestFramePermissions": []
+}
